@@ -1,6 +1,6 @@
 {
   "manifest_schema_version": 3,
-  "sdk_version": "5.13.1",
+  "sdk_version": "6.21.0",
   "app_id": "freeagent-connector",
   "version": "0.1.0",
   "name": "FreeAgent",
@@ -57,24 +57,30 @@
         "properties": {
           "label": {
             "default": "",
-            "description": "Friendly connection label, e.g. Acme FreeAgent.",
+            "description": "Friendly connection label, e.g. Acme FreeAgent UK.",
             "title": "Label",
             "type": "string"
           },
-          "api_key": {
-            "description": "Accounting API Key / OAuth Access Token.",
-            "title": "Api Key",
+          "access_token": {
+            "description": "FreeAgent OAuth 2.0 Access Token or Bearer token.",
+            "title": "Access Token",
+            "type": "string"
+          },
+          "environment": {
+            "default": "production",
+            "description": "Environment: 'production' (api.freeagent.com) or 'sandbox' (api.sandbox.freeagent.com).",
+            "title": "Environment",
             "type": "string"
           },
           "base_url": {
             "default": "",
-            "description": "Optional custom base URL or instance domain.",
+            "description": "Optional custom base URL (overrides default environment endpoint).",
             "title": "Base Url",
             "type": "string"
           }
         },
         "required": [
-          "api_key"
+          "access_token"
         ],
         "title": "ConnectParams",
         "type": "object"
@@ -99,59 +105,9 @@
         "type": "object"
       },
       "return_schema": {
-        "$defs": {
-          "ConnectionRecord": {
-            "properties": {
-              "id": {
-                "title": "Id",
-                "type": "string"
-              },
-              "label": {
-                "title": "Label",
-                "type": "string"
-              },
-              "masked_key": {
-                "title": "Masked Key",
-                "type": "string"
-              },
-              "base_url": {
-                "title": "Base Url",
-                "type": "string"
-              },
-              "is_active": {
-                "title": "Is Active",
-                "type": "boolean"
-              }
-            },
-            "required": [
-              "id",
-              "label",
-              "masked_key",
-              "base_url",
-              "is_active"
-            ],
-            "title": "ConnectionRecord",
-            "type": "object"
-          }
-        },
-        "properties": {
-          "connections": {
-            "items": {
-              "$ref": "#/$defs/ConnectionRecord"
-            },
-            "title": "Connections",
-            "type": "array"
-          },
-          "total": {
-            "title": "Total",
-            "type": "integer"
-          }
-        },
-        "required": [
-          "connections",
-          "total"
-        ],
-        "title": "ConnectionList",
+        "description": "Empty parameter model.",
+        "properties": {},
+        "title": "NoParams",
         "type": "object"
       },
       "event": "",
@@ -183,25 +139,14 @@
       },
       "return_schema": {
         "properties": {
-          "id": {
-            "title": "Id",
-            "type": "string"
-          },
-          "deleted": {
-            "title": "Deleted",
-            "type": "boolean"
-          },
-          "message": {
-            "title": "Message",
+          "connection_id": {
+            "default": "",
+            "description": "Connection identifier (empty uses active connection).",
+            "title": "Connection Id",
             "type": "string"
           }
         },
-        "required": [
-          "id",
-          "deleted",
-          "message"
-        ],
-        "title": "DeleteResult",
+        "title": "ConnectionIdParams",
         "type": "object"
       },
       "event": "freeagent-connector.disconnect_freeagent",
@@ -233,7 +178,7 @@
           },
           "cursor": {
             "default": "",
-            "description": "Pagination cursor or page token.",
+            "description": "Pagination page number (1, 2, ...).",
             "title": "Cursor",
             "type": "string"
           }
@@ -327,7 +272,7 @@
             "type": "string"
           },
           "customer_id": {
-            "description": "Unique identifier of the customer.",
+            "description": "Unique identifier of the contact / customer.",
             "title": "Customer Id",
             "type": "string"
           }
@@ -389,7 +334,7 @@
             "type": "string"
           },
           "name": {
-            "description": "Name or title of the record.",
+            "description": "Organization name or contact name.",
             "title": "Name",
             "type": "string"
           },
@@ -404,7 +349,7 @@
               }
             ],
             "default": null,
-            "description": "Detailed attributes and payload.",
+            "description": "Detailed attributes: email, phone_number, etc.",
             "title": "Details"
           }
         },
@@ -597,7 +542,7 @@
           },
           "cursor": {
             "default": "",
-            "description": "Pagination cursor or page token.",
+            "description": "Pagination page number.",
             "title": "Cursor",
             "type": "string"
           }
@@ -753,7 +698,7 @@
             "type": "string"
           },
           "name": {
-            "description": "Name or title of the record.",
+            "description": "Invoice reference or customer URI.",
             "title": "Name",
             "type": "string"
           },
@@ -768,7 +713,7 @@
               }
             ],
             "default": null,
-            "description": "Detailed attributes and payload.",
+            "description": "Detailed attributes and line items.",
             "title": "Details"
           }
         },
@@ -961,7 +906,7 @@
           },
           "cursor": {
             "default": "",
-            "description": "Pagination cursor or page token.",
+            "description": "Pagination page number.",
             "title": "Cursor",
             "type": "string"
           }
@@ -1117,7 +1062,7 @@
             "type": "string"
           },
           "name": {
-            "description": "Name or title of the record.",
+            "description": "Bill reference.",
             "title": "Name",
             "type": "string"
           },
@@ -1132,7 +1077,7 @@
               }
             ],
             "default": null,
-            "description": "Detailed attributes and payload.",
+            "description": "Detailed attributes and line items.",
             "title": "Details"
           }
         },
@@ -1325,7 +1270,7 @@
           },
           "cursor": {
             "default": "",
-            "description": "Pagination cursor or page token.",
+            "description": "Pagination page number.",
             "title": "Cursor",
             "type": "string"
           }
@@ -1419,7 +1364,7 @@
             "type": "string"
           },
           "payment_id": {
-            "description": "Unique identifier of the payment.",
+            "description": "Unique identifier of the transaction / payment.",
             "title": "Payment Id",
             "type": "string"
           }
@@ -1481,7 +1426,7 @@
             "type": "string"
           },
           "name": {
-            "description": "Name or title of the record.",
+            "description": "Payment description.",
             "title": "Name",
             "type": "string"
           },
@@ -1496,7 +1441,7 @@
               }
             ],
             "default": null,
-            "description": "Detailed attributes and payload.",
+            "description": "Detailed attributes: amount, dated_on, bank_account.",
             "title": "Details"
           }
         },
@@ -1689,7 +1634,7 @@
           },
           "cursor": {
             "default": "",
-            "description": "Pagination cursor or page token.",
+            "description": "Pagination page number.",
             "title": "Cursor",
             "type": "string"
           }
@@ -1783,7 +1728,7 @@
             "type": "string"
           },
           "bank_account_id": {
-            "description": "Unique identifier of the bank_account.",
+            "description": "Unique identifier of the bank account.",
             "title": "Bank Account Id",
             "type": "string"
           }
@@ -1845,7 +1790,7 @@
             "type": "string"
           },
           "name": {
-            "description": "Name or title of the record.",
+            "description": "Bank account name.",
             "title": "Name",
             "type": "string"
           },
@@ -1860,7 +1805,7 @@
               }
             ],
             "default": null,
-            "description": "Detailed attributes and payload.",
+            "description": "Detailed attributes: type, currency, iban, etc.",
             "title": "Details"
           }
         },
@@ -1921,7 +1866,7 @@
             "type": "string"
           },
           "bank_account_id": {
-            "description": "Unique identifier of the bank_account.",
+            "description": "Unique identifier of the bank account.",
             "title": "Bank Account Id",
             "type": "string"
           },
@@ -1990,7 +1935,7 @@
             "type": "string"
           },
           "bank_account_id": {
-            "description": "Unique identifier of the bank_account.",
+            "description": "Unique identifier of the bank account.",
             "title": "Bank Account Id",
             "type": "string"
           }
@@ -2053,7 +1998,7 @@
           },
           "cursor": {
             "default": "",
-            "description": "Pagination cursor or page token.",
+            "description": "Pagination cursor.",
             "title": "Cursor",
             "type": "string"
           }
@@ -2147,7 +2092,7 @@
             "type": "string"
           },
           "tax_rate_id": {
-            "description": "Unique identifier of the tax_rate.",
+            "description": "Unique identifier of the tax rate.",
             "title": "Tax Rate Id",
             "type": "string"
           }
@@ -2209,7 +2154,7 @@
             "type": "string"
           },
           "name": {
-            "description": "Name or title of the record.",
+            "description": "Tax rate name.",
             "title": "Name",
             "type": "string"
           },
@@ -2224,7 +2169,7 @@
               }
             ],
             "default": null,
-            "description": "Detailed attributes and payload.",
+            "description": "Detailed attributes.",
             "title": "Details"
           }
         },
@@ -2285,7 +2230,7 @@
             "type": "string"
           },
           "tax_rate_id": {
-            "description": "Unique identifier of the tax_rate.",
+            "description": "Unique identifier of the tax rate.",
             "title": "Tax Rate Id",
             "type": "string"
           },
@@ -2354,7 +2299,7 @@
             "type": "string"
           },
           "tax_rate_id": {
-            "description": "Unique identifier of the tax_rate.",
+            "description": "Unique identifier of the tax rate.",
             "title": "Tax Rate Id",
             "type": "string"
           }
@@ -2415,25 +2360,47 @@
       },
       "return_schema": {
         "properties": {
-          "summary": {
-            "title": "Summary",
+          "status": {
+            "default": "ok",
+            "title": "Status",
             "type": "string"
           },
-          "metrics": {
-            "additionalProperties": true,
-            "title": "Metrics",
-            "type": "object"
+          "total_customers": {
+            "default": 0,
+            "title": "Total Customers",
+            "type": "integer"
           },
-          "timestamp": {
-            "title": "Timestamp",
+          "total_invoices": {
+            "default": 0,
+            "title": "Total Invoices",
+            "type": "integer"
+          },
+          "total_bills": {
+            "default": 0,
+            "title": "Total Bills",
+            "type": "integer"
+          },
+          "bank_accounts_count": {
+            "default": 0,
+            "title": "Bank Accounts Count",
+            "type": "integer"
+          },
+          "overdue_invoices_count": {
+            "default": 0,
+            "title": "Overdue Invoices Count",
+            "type": "integer"
+          },
+          "overdue_bills_count": {
+            "default": 0,
+            "title": "Overdue Bills Count",
+            "type": "integer"
+          },
+          "summary": {
+            "default": "",
+            "title": "Summary",
             "type": "string"
           }
         },
-        "required": [
-          "summary",
-          "metrics",
-          "timestamp"
-        ],
         "title": "AuditAccountingHealthResult",
         "type": "object"
       },
@@ -2464,25 +2431,41 @@
       },
       "return_schema": {
         "properties": {
-          "summary": {
-            "title": "Summary",
+          "total_receivables": {
+            "default": 0.0,
+            "title": "Total Receivables",
+            "type": "number"
+          },
+          "total_payables": {
+            "default": 0.0,
+            "title": "Total Payables",
+            "type": "number"
+          },
+          "net_cash_flow": {
+            "default": 0.0,
+            "title": "Net Cash Flow",
+            "type": "number"
+          },
+          "currency": {
+            "default": "GBP",
+            "title": "Currency",
             "type": "string"
           },
-          "metrics": {
-            "additionalProperties": true,
-            "title": "Metrics",
-            "type": "object"
+          "bank_accounts": {
+            "default": [],
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Bank Accounts",
+            "type": "array"
           },
-          "timestamp": {
-            "title": "Timestamp",
+          "summary": {
+            "default": "",
+            "title": "Summary",
             "type": "string"
           }
         },
-        "required": [
-          "summary",
-          "metrics",
-          "timestamp"
-        ],
         "title": "GetCashFlowSummaryResult",
         "type": "object"
       },
@@ -2496,12 +2479,22 @@
   "signals": [],
   "schedules": [],
   "required_scopes": [],
-  "icon_size_bytes": 545,
+  "icon_size_bytes": 1337,
   "lifecycle": {
     "health_check": {
       "interval_sec": 60
     }
   },
+  "secrets": [
+    {
+      "name": "freeagent_connections",
+      "description": "JSON array of connected freeagent-connector accounts/credentials.",
+      "required": false,
+      "write_mode": "both",
+      "max_bytes": 16384,
+      "scope": "user"
+    }
+  ],
   "panels": [
     {
       "panel_id": "freeagent_sidebar",
@@ -2510,7 +2503,9 @@
       "tree": {},
       "icon": "",
       "refresh": "manual",
-      "center_overlay": false
+      "center_overlay": false,
+      "stale_while_revalidate": true,
+      "cache_ttl": 60
     },
     {
       "panel_id": "__freeagent_settings",
@@ -2519,7 +2514,9 @@
       "tree": {},
       "icon": "",
       "refresh": "manual",
-      "center_overlay": false
+      "center_overlay": false,
+      "stale_while_revalidate": true,
+      "cache_ttl": 60
     }
   ],
   "pricing": {
@@ -2569,15 +2566,5 @@
       "audit_accounting_health": 40,
       "get_cash_flow_summary": 40
     }
-  },
-  "secrets": [
-    {
-      "name": "freeagent_connections",
-      "description": "JSON array of connected freeagent-connector accounts/credentials.",
-      "required": false,
-      "write_mode": "both",
-      "max_bytes": 16384,
-      "scope": "user"
-    }
-  ]
+  }
 }
